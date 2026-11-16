@@ -124,6 +124,11 @@ const steps = [
   
         <div class="export">
           <button type="button" class="pill" id="savePng" disabled>PNGで保存（800×800）</button>
+          <button type="button" class="pill" id="saveIcon" disabled>SNSアイコン用に保存（余白なし）</button>
+          <p class="note">
+            SNSアイコン用は、まわりの余白と影をなくし、シールが画像のふちいっぱいになるように切り出します。
+            Threads など、アイコンの位置を調整できないSNSにおすすめです。
+          </p>
           <p class="terms">
             作ったアイコンはSNSのアイコンなどにご自由にお使いください。
             使用する画像は、ご自身で権利を持っているもの、または利用が許可されているものに限ります。
@@ -383,6 +388,7 @@ const steps = [
 
       placeholder.hidden = true;
       $<HTMLButtonElement>('savePng').disabled = false;
+      $<HTMLButtonElement>('saveIcon').disabled = false;
       requestRender();
     }
 
@@ -499,17 +505,82 @@ const steps = [
 
     // ---------- 書き出し ----------
 
-    $<HTMLButtonElement>('savePng').addEventListener('click', () => {
-      if (!state.source) return;
-      const { image } = renderAt(EXPORT_SIZE);
-      canvasFromImageData(image).toBlob((blob) => {
+    /** キャンバスを PNG にして保存する */
+    function download(c: HTMLCanvasElement, filename: string) {
+      c.toBlob((blob) => {
         if (!blob) return;
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'puffy-icon.png'; // download 属性を付けると、開かずに保存される
+        a.download = filename; // download 属性を付けると、開かずに保存される
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }, 'image/png');
+    }
+
+    $<HTMLButtonElement>('savePng').addEventListener('click', () => {
+      if (!state.source) return;
+      const { image } = renderAt(EXPORT_SIZE);
+      download(canvasFromImageData(image), 'puffy-icon.png');
+    });
+
+    // SNS は、アイコンを円形に切り抜いて表示する。余白があると、枠とシールの間にすき間ができるので、
+    // 「シール全体が入る最小の円」にぴったり合う正方形で切り出す
+    // 円の大きさの調整。丸は 2% 小さくして、SNS の枠とシールのふちの間に細いすき間が出ないようにする。
+    // 輪郭に沿う形は枠に合わせるふちがないので、逆に 3% 大きくして、キャラクターの端が切れないようにする
+    const ICON_INSET = { circle: 0.98, contour: 1.03 };
+
+    /** シールの形（coverage）から、シール全体が入る円の中心と半径を求める（キャンバスの幅に対する割合） */
+    function stickerCircle(g: PuffyGeometry) {
+      const S = g.size;
+      let minX = S, minY = S, maxX = -1, maxY = -1;
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          if (g.coverage[x + y * S] < 0.5) continue;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      const cx = (minX + maxX + 1) / 2;
+      const cy = (minY + maxY + 1) / 2;
+      // 中心からいちばん遠いシールの点までの距離が半径。丸の形ならシールの半径と同じになる
+      let r2 = 0;
+      for (let y = minY; y <= maxY; y++) {
+        for (let x = minX; x <= maxX; x++) {
+          if (g.coverage[x + y * S] < 0.5) continue;
+          const d = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2;
+          if (d > r2) r2 = d;
+        }
+      }
+      return { cx: cx / S, cy: cy / S, r: Math.sqrt(r2) / S };
+    }
+
+    $<HTMLButtonElement>('saveIcon').addEventListener('click', () => {
+      if (!state.source) return;
+      // 1. 小さいサイズで円の大きさを測り、切り出したあとが 800px 以上になる大きさを決める
+      const probe = stickerCircle(buildGeometry(composeArt(DRAFT_SIZE), state.border, state.puff));
+      const inset = ICON_INSET[state.shape];
+      const renderSize = Math.min(2400, Math.ceil(EXPORT_SIZE / (probe.r * 2 * inset)));
+      // 2. その大きさで描き、シールの外（影）を透明にする
+      const { g, image } = renderAt(renderSize);
+      for (let i = 0; i < g.coverage.length; i++) {
+        if (g.coverage[i] < 0.02) image.data[i * 4 + 3] = 0;
+      }
+      // 3. 円にぴったり合う正方形で切り出して、800×800 にする
+      const { cx, cy, r } = stickerCircle(g);
+      const side = r * 2 * inset * renderSize;
+      const out = document.createElement('canvas');
+      out.width = EXPORT_SIZE;
+      out.height = EXPORT_SIZE;
+      const o = out.getContext('2d')!;
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(
+        canvasFromImageData(image),
+        cx * renderSize - side / 2, cy * renderSize - side / 2, side, side,
+        0, 0, EXPORT_SIZE, EXPORT_SIZE,
+      );
+      download(out, 'puffy-icon-sns.png');
     });
 
     syncLightUI();
