@@ -35,7 +35,8 @@ function addSponsored(html: string) {
     <span class="pr">PR</span>
     <div class="ad-list">
       {items.map((ad) => (
-        <div class="ad">
+        /* もしもアフィリエイトの「かんたんリンク」（コードに msmaflink を含む）は横長の商品カードなので、横幅を広く取る */
+        <div class:list={['ad', { wide: ad.html.includes('msmaflink') }]}>
           {ad.lead && <p class="lead">{ad.lead}</p>}
           <div class="code" set:html={addSponsored(ad.html)} />
         </div>
@@ -80,4 +81,25 @@ function addSponsored(html: string) {
   .code { position: relative; font-size: 0.9rem; }
   /* 成果の計測用の 1×1 の画像は、読み込みはそのままに、場所を取らないよう浮かせておく */
   .code :global(img[width='1'][height='1']) { position: absolute; left: 0; bottom: 0; }
+  /* かんたんリンク：1行を使い切り、広すぎるときは 640px までにして中央に置く */
+  .ad.wide { flex: 1 1 100%; max-width: 640px; text-align: left; }
 </style>
+
+<script>
+  // ページを開いたあとに作られる広告のリンク（もしもの「かんたんリンク」など）にも rel="sponsored" を付ける。
+  // ページを作るとき（ビルド時）の addSponsored() は、あとから作られるリンクには届かないため。
+  // MutationObserver：指定した場所の中身が変わったら知らせてくれる仕組み
+  function markSponsored(root: Element) {
+    root.querySelectorAll('a').forEach((a) => {
+      const rel = new Set((a.getAttribute('rel') ?? '').split(/\s+/).filter(Boolean));
+      if (rel.has('sponsored')) return;
+      rel.add('sponsored');
+      a.setAttribute('rel', [...rel].join(' '));
+    });
+  }
+  document.querySelectorAll('.ad-slot').forEach((slot) => {
+    markSponsored(slot);
+    // childList・subtree：中に要素が足されたら知らせる（rel の書きかえ自体は見張らないので、繰り返しにならない）
+    new MutationObserver(() => markSponsored(slot)).observe(slot, { childList: true, subtree: true });
+  });
+</script>
