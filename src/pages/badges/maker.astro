@@ -6,6 +6,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
+import HowTo from '../../components/HowTo.astro';
+import Faq from '../../components/Faq.astro';
 import GlossyPill from '../../components/GlossyPill.astro';
 import type { Motif } from '../../lib/badge-svg';
 import { FONTS } from '../../lib/fonts';
@@ -207,6 +209,36 @@ const motifs: { key: Motif; name: string }[] = [
 
   <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
   <AdSlot place="badges" />
+
+  <HowTo
+    steps={[
+      '「種類」で「文字入り」か「シンプル」を選びます。シンプルは文字のないバッジで、真ん中のモチーフを選べます。',
+      '文字入りのときは、「見本から選ぶ」で新着マーク・1〜3位メダル・推しバッジから近いものを選びます。',
+      '「上の文字」「下の文字」「中央の文字」を入力します。色・フォント・ツヤもお好みで変えられます。',
+      'PNGのサイズを選んで「PNGで保存」、または「SVGで保存」を押すと保存できます。',
+    ]}
+  />
+
+  <Faq
+    items={[
+      {
+        q: '無料で商用利用できますか？',
+        a: 'はい、利用規約の範囲で、個人・商用を問わず無料でお使いいただけます。ただし、作ったバッジを素材として再配布・販売することや、商標・ロゴとして登録することはできません。',
+      },
+      {
+        q: '入力した文字や画像は送信されますか？',
+        a: 'いいえ。文字や画像はお使いのブラウザの中だけで処理され、当サイトのサーバーや第三者に送信されることはありません。',
+      },
+      {
+        q: '保存形式は？',
+        a: 'PNG（128×128・256×256・512×512から選べます）とSVGで保存できます。SVGは文字を図形に変換して保存するので、フォントが入っていないパソコンでも同じ見た目で開け、拡大しても画質が落ちません。',
+      },
+      {
+        q: 'バッジの中央に写真を入れられますか？',
+        a: 'はい。「文字入り」で「中央」を「画像」にすると、選んだ写真などが丸く切り抜かれて入ります。大きさや位置の調整もでき、画像の上に中央の文字を重ねることもできます。',
+      },
+    ]}
+  />
 </BaseLayout>
 
 <style>
@@ -410,7 +442,7 @@ const motifs: { key: Motif; name: string }[] = [
         motif: state.motif,
         highlight: state.hl,
         size,
-        title: 'グロッシーバッジ',
+        title: 'メダル風アイコン',
         idPrefix: 'maker',
       });
     }

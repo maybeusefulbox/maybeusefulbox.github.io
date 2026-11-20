@@ -7,6 +7,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import ShareButtons from '../components/ShareButtons.astro';
 import TermsBody from '../components/TermsBody.astro';
+import HowTo from '../components/HowTo.astro';
+import Faq from '../components/Faq.astro';
 import { FONTS } from '../lib/fonts';
 import { TEXT_LOGO_PRESETS } from '../data/text-logo-presets';
 
@@ -166,6 +168,36 @@ const DEFAULT_TEXT = 'たぶん便利BOX';
 
     <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
     <AdSlot place="logo" />
+
+    <HowTo
+      steps={[
+        '「テキスト」に、ロゴにしたい文字を入力します。改行すると複数行のロゴになります。',
+        '「プリセット」で雰囲気を選ぶか、フォント・文字の色・大きさ・文字間・行間を自分で調整します。',
+        'お好みで、縁取り・影・ツヤを付けたり、「背景・余白」で背景を透明か色付きにしたりします。',
+        'PNGのサイズ（等倍・2倍・4倍）を選んで「PNGで保存」、または「SVGで保存」を押すと保存できます。',
+      ]}
+    />
+
+    <Faq
+      items={[
+        {
+          q: '作ったロゴは商標登録できますか？',
+          a: 'はい。作ったロゴは個人・商用を問わず自由に使え、お店・サービス・イベントのロゴとして使ったり、商標として登録したりすることもできます。ほかの人の商標やロゴとまぎらわしくならないかは、ご自身でご確認ください。',
+        },
+        {
+          q: 'フォントが入っていないパソコンでも同じ見た目になりますか？',
+          a: 'はい。SVGで保存するときは文字を図形に変換するので、フォントが入っていないパソコンやスマホでも同じ見た目で表示されます。PNGは画像なので、もちろんどこでも同じ見た目です。',
+        },
+        {
+          q: '背景を透明にできますか？',
+          a: 'はい。「背景・余白」で「透明」を選ぶと（最初はこの設定です）、PNG・SVGとも背景が透明のまま保存されます。「色」を選ぶと、好きな色で背景を塗れます。',
+        },
+        {
+          q: '入力した文字は送信されますか？',
+          a: 'いいえ。入力した文字はお使いのブラウザの中だけで処理され、当サイトのサーバーや第三者に送信されることはありません。',
+        },
+      ]}
+    />
 
     <details class="fold terms-section" id="terms" open>
       <summary><h2 class="mark">利用規約</h2></summary>

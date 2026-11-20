@@ -1,0 +1,67 @@
+---
+// 「よくある質問」のまとまり。<Faq items={[{ q: '質問', a: '答え' }]} /> のように置く。
+// 質問を見出し（h3）にしておくと、検索エンジンにも「この質問への答えがここにある」と伝わりやすい。
+// 答えは、ツールの実際の機能・利用規約と合っている内容だけを書く。
+interface Props {
+  items: { q: string; a: string }[];
+  /** 見出しの文字（ふつうは変えなくてよい） */
+  title?: string;
+}
+
+const { items, title = 'よくある質問' } = Astro.props;
+---
+
+<section class="faq">
+  <h2>{title}</h2>
+  <div class="faq-list">
+    {items.map((item) => (
+      <div class="faq-item">
+        <h3>{item.q}</h3>
+        <p>{item.a}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq { margin: 48px 0 0; }
+  .faq h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .faq-list { display: grid; gap: 12px; }
+  .faq-item {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .faq-item h3 {
+    display: flex;
+    gap: 0.5em;
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+    letter-spacing: 0.04em;
+  }
+  .faq-item p {
+    display: flex;
+    gap: 0.5em;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  /* 「Q」「A」の丸い印。CSS の ::before で描くと、見出しや本文の文字には含まれない（検索エンジンには質問文だけが伝わる） */
+  .faq-item h3::before,
+  .faq-item p::before {
+    content: 'Q';
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.85em;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .faq-item p::before { content: 'A'; background: var(--muted); }
+</style>

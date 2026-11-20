@@ -7,10 +7,14 @@ import AdSlot from '../components/AdSlot.astro';
 import ShareButtons from '../components/ShareButtons.astro';
 import { Image } from 'astro:assets';
 import TermsBody from '../components/TermsBody.astro';
+import Faq from '../components/Faq.astro';
 import step1 from '../assets/puffy-step1.png';
 import step2 from '../assets/puffy-step2.png';
 import step3 from '../assets/puffy-step3.png';
 import step4 from '../assets/puffy-step4.jpg';
+
+// BaseLayout の title は、検索結果やブラウザのタブに出るページ名。
+// 見出し（h1）より詳しく、何ができるか（写真をシール風アイコンに・無料）まで入れている
 
 // 使い方の4ステップ
 const steps = [
@@ -21,7 +25,7 @@ const steps = [
 ];
 ---
 
-<BaseLayout ogImage="puffy.jpg" title="ぷっくりシール風画像メーカー" description="画像をぷっくりツヤツヤのシール風アイコンに加工できる無料ツール。ブラウザ内で完結します。">
+<BaseLayout ogImage="puffy.jpg" title="ぷっくりシール風画像メーカー｜写真をつやつやシール風アイコンに【無料】" description="画像をぷっくりツヤツヤのシール風アイコンに加工できる無料ツール。ブラウザ内で完結します。">
   <div class="puffy">
     <!-- <wbr>：画面が狭いときに改行してよい場所。「メー／カー」のような変な位置で切れないようにする -->
     <h1 class="title">ぷっくりシール風<wbr />画像メーカー</h1>
@@ -142,6 +146,27 @@ const steps = [
 
     <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
     <AdSlot place="puffy" />
+
+    <Faq
+      items={[
+        {
+          q: '無料で商用利用できますか？',
+          a: 'はい、無料でお使いいただけます。作ったアイコンは、個人・商用を問わずSNSのアイコンやグッズなどに使えます。ただし、加工に使う画像は、ご自身が権利を持っているもの、または利用を許可されているものに限ります。',
+        },
+        {
+          q: '選んだ画像はサーバーに送られますか？',
+          a: 'いいえ。画像はお使いのブラウザの中だけで加工され、当サイトのサーバーや第三者に送信・保存されることはありません。',
+        },
+        {
+          q: '保存形式とサイズは？',
+          a: 'どちらも800×800のPNG画像で保存されます。「PNGで保存」は、シールの厚みや影が切れないよう、まわりに透明な余白が付きます。「SNSアイコン用に保存」は、余白と影をなくして、シールが画像のふちいっぱいになるように切り出します。',
+        },
+        {
+          q: 'キャラクター画像の背景はどうなりますか？',
+          a: '白背景か透明背景の画像は、自動で「輪郭に沿う」形になり、キャラクターの形に沿ったシールになります。「白背景を消す」で白い部分を消せて、消す白の範囲もスライダーで調整できます。「丸」の形を選んだときは、画像の透明な部分が「背景色」で塗られます。',
+        },
+      ]}
+    />
 
     <details class="fold terms-section" id="terms" open>
       <summary><h2 class="mark">利用規約</h2></summary>
