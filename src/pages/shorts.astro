@@ -442,7 +442,7 @@ import Faq from '../components/Faq.astro';
   /** 今の背景を片付ける（動画を止めて、読み込みに使った URL を手放す） */
   function dropBg(){
     if(!bg)return;
-    if(bg.kind==='video')bg.el.pause();
+    if(bg.kind==='video'){bg.el.pause();bg.el.remove()}
     URL.revokeObjectURL(bg.url);bg=null;
   }
   function useBg(next,msg){
@@ -451,12 +451,18 @@ import Faq from '../components/Faq.astro';
     setStatus(msg,'ok');
     if(bg.kind==='video'){
       // 止まっている間は、動画の少し先の1コマを見本として表示する（0秒目は真っ黒なことが多いため）
+      // 移動が終わると seeked が起きて描き直すが、起きない端末もあるので、いったん今の1コマで描いておく
+      drawThumb();refresh();
       bg.el.currentTime=Math.min(0.5,(bg.el.duration||1)/2);
     }else{drawThumb();refresh()}
   }
   function setBg(file){
     if(!file)return;
-    const isVideo=/^video\//.test(file.type),isImage=/^image\//.test(file.type);
+    // ふつうはファイルの種類（file.type）で見分けるが、スマホで撮った直後のファイルなどは
+    // 種類が空のことがあるので、そのときは拡張子（.mov など）で見分ける
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    const isVideo=/^video\//.test(file.type)||(!file.type&&['mp4','mov','m4v','webm','3gp'].includes(ext));
+    const isImage=/^image\//.test(file.type)||(!file.type&&['jpg','jpeg','png','gif','webp','heic'].includes(ext));
     if(!isVideo&&!isImage){setStatus('画像か動画のファイルをえらんでください。','err');return}
     const url=URL.createObjectURL(file);
     if(isImage){
@@ -465,16 +471,32 @@ import Faq from '../components/Faq.astro';
       img.onerror=()=>{URL.revokeObjectURL(url);setStatus('この画像は読み込めませんでした。JPGかPNGで試してみてください。','err')};
       img.src=url;
     }else{
-      // muted（音なし）と playsInline（スマホで全画面にならない）は、スマホで自動再生するために必要
+      // muted（音なし）と playsinline（スマホで全画面にならない）は、スマホで再生するために必要。
+      // iPhone は属性（HTML に書く形）でないと効かないことがあるので、両方の書き方で付ける
       const v=document.createElement('video');
-      v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';
-      let used=false;
-      v.addEventListener('loadeddata',()=>{used=true;useBg({kind:'video',el:v,url},'背景の動画を入れました。「プレビュー」で動きを確認できます。文字が読みにくいときは「背景の暗さ」を上げてください。')},{once:true});
+      v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.preload='auto';
+      v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+      // iPhone は、画面にない動画の絵を描き写せないことがある。そのため画面のすみに、
+      // 見えない大きさで置いておく（display:none にすると、絵の読み込み自体が止まるので使わない）
+      v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';
+      document.body.appendChild(v);
+      setStatus('動画を読み込んでいます…');
+      let used=false,timer=0;
+      const ready=()=>{if(used||v.readyState<2)return;used=true;clearTimeout(timer);
+        v.pause();
+        useBg({kind:'video',el:v,url},'背景の動画を入れました。「プレビュー」で動きを確認できます。文字が読みにくいときは「背景の暗さ」を上げてください。')};
+      // 「1コマ目が表示できる」ことを知らせる合図は端末によって違うので、どれが来ても受け取る
+      ['loadeddata','canplay','canplaythrough','playing'].forEach(ev=>v.addEventListener(ev,ready));
       // 見本の1コマへの移動が終わったら、止まっているときの画面とサムネイルを描き直す
       v.addEventListener('seeked',()=>{if(bg&&bg.el===v&&!playing){drawThumb();refresh()}});
-      v.addEventListener('error',()=>{if(used)return;URL.revokeObjectURL(url);
-        setStatus('この動画は読み込めませんでした。MP4形式の動画で試してみてください（iPhoneで撮った動画は、パソコンのブラウザでは開けないことがあります）。','err')});
-      v.src=url;
+      const fail=()=>{if(used)return;used=true;clearTimeout(timer);v.remove();URL.revokeObjectURL(url);
+        setStatus('この動画は読み込めませんでした。別の動画か、短めの動画で試してみてください（iPhoneで撮った動画は、パソコンのブラウザでは開けないことがあります）。','err')};
+      v.addEventListener('error',fail);
+      // 15秒たっても読み込めないときは、黙って止まらずに知らせる
+      timer=setTimeout(fail,15000);
+      v.src=url;v.load();
+      // iPhone は、再生を始めるまで動画を読み込まない。音なしで再生を始めて読み込ませる（読み込めたらすぐ止める）
+      const p=v.play();if(p&&p.catch)p.catch(()=>{});
     }
   }
   /** プレビュー・録画の始まりに、背景の動画を最初から流す */
