@@ -12,9 +12,11 @@ interface Props {
    * 画像は scripts/build-ogp.mjs で作る。指定しないページはサイト全体の画像になる
    */
   ogImage?: string;
+  /** true にすると、検索エンジンに「このページは検索結果に出さないで」と伝える（公開前のチェック用など） */
+  noindex?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, ogImage = 'default.jpg' } = Astro.props;
+const { title, description = SITE_DESCRIPTION, ogImage = 'default.jpg', noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const pageTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`;
 // SNS は「https:// から始まる住所（絶対URL）」でないと読めないので、
@@ -31,6 +33,7 @@ const imageUrl = new URL(`${base}ogp/${ogImage}`, Astro.site).href;
     <link rel="icon" href={`${base}favicon.ico`} />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
     <link rel="canonical" href={pageUrl} />
     <!-- OGP：SNS やチャットで URL を貼ったときに出る、タイトル・説明・画像 -->
@@ -67,6 +70,9 @@ const imageUrl = new URL(`${base}ogp/${ogImage}`, Astro.site).href;
       href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    {/* ページごとに head へ足したいもの（そのページだけで使うフォントなど）を入れる口。
+         ページ側で <Fragment slot="head">…</Fragment> と書くと、ここに入る */}
+    <slot name="head" />
     <style is:global>
       /* サイト全体の色。ここを変えると全ページの色が変わる */
       :root {

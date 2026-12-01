@@ -29,6 +29,7 @@ export type AdPlace =
   | 'puffy' // ぷっくりシール風画像メーカー（ツールの下）
   | 'badges' // メダル風アイコンメーカー（ツールの下）
   | 'logo' // テキストSVGロゴメーカー（ツールの下）
+  | 'shorts' // よくあるショート動画メーカー（シェアボタンの下）
   | 'line'; // LINEスタンプ（スタンプ一覧の下）
 
 export interface Ad {

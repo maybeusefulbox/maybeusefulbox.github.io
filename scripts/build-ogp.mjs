@@ -32,6 +32,7 @@ const PAGES = [
   { key: 'puffy', image: 'src/assets/menu01.jpg', lines: ['ぷっくりシール風', '画像メーカー'], sub: '画像をぷっくりツヤツヤに' },
   { key: 'badges', image: 'src/assets/menu02.jpg', lines: ['メダル風', 'アイコンメーカー'], sub: '缶バッジ風のアイコンを作れる' },
   { key: 'logo', image: 'src/assets/menu03.jpg', lines: ['テキストSVG', 'ロゴメーカー'], sub: '好きなフォントでロゴ画像に' },
+  { key: 'shorts', image: 'src/assets/menu05.jpg', lines: ['よくある', 'ショート動画メーカー'], sub: '雑学のテロップ動画をかんたんに', onTop: false }, // onTop: false … 公開前チェック中なので、トップの画像には並べない（本公開で消す）
   { key: 'line', image: 'src/assets/menu04.jpg', lines: ['LINEスタンプ'], sub: 'オリジナルスタンプ配信中' },
 ];
 
@@ -123,10 +124,13 @@ async function buildDefault() {
   parts.push(textPath(SITE_NAME, W / 2 + 60, 175, 76, C.text, 'center').svg);
   parts.push(textPath('役に立つような立たないようなツールと素材', W / 2 + 60, 235, 28, C.muted, 'center').svg);
 
-  const thumb = 220;
+  // メニュー画像を横1列に並べる。数が増えても枠からはみ出さないよう、数に合わせて大きさを決める
   const gap = 36;
-  const rowX = (W - (thumb * 4 + gap * 3)) / 2;
-  const thumbs = await Promise.all(PAGES.map((p) => roundedImage(p.image, thumb, 24)));
+  const topPages = PAGES.filter((p) => p.onTop !== false);
+  const n = topPages.length;
+  const thumb = Math.min(220, Math.floor((W - 140 - gap * (n - 1)) / n));
+  const rowX = (W - (thumb * n + gap * (n - 1))) / 2;
+  const thumbs = await Promise.all(topPages.map((p) => roundedImage(p.image, thumb, 24)));
   // ロゴはサイト名の左に置く
   const titleW = font.getAdvanceWidth(SITE_NAME, 76);
   const logoX = Math.round(W / 2 + 60 - titleW / 2 - 150);
@@ -134,7 +138,7 @@ async function buildDefault() {
   await sharp(frame(parts.join('\n')))
     .composite([
       { input: await logoPng(140), left: logoX, top: 70 },
-      ...thumbs.map((t, i) => ({ input: t, left: Math.round(rowX + i * (thumb + gap)), top: 300 })),
+      ...thumbs.map((t, i) => ({ input: t, left: Math.round(rowX + i * (thumb + gap)), top: 300 + Math.round((220 - thumb) / 2) })),
     ])
     .jpeg({ quality: 88 })
     .toFile(`${OUT}/default.jpg`);

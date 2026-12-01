@@ -4,6 +4,8 @@ import menu01 from '../assets/menu01.jpg';
 import menu02 from '../assets/menu02.jpg';
 import menu03 from '../assets/menu03.jpg';
 import menu04 from '../assets/menu04.jpg';
+// menu05：よくあるショート動画メーカーのタイル画像（公開前チェック中は、まだタイルで使っていない）
+import menu05 from '../assets/menu05.jpg';
 
 export const SITE_NAME = 'たぶん便利BOX';
 export const SITE_DESCRIPTION =
@@ -15,6 +17,8 @@ export const nav = [
   { path: 'puffy/', label: 'ぷっくりシール風画像メーカー' },
   { path: 'badges/maker/', label: 'メダル風アイコンメーカー' },
   { path: 'logo/', label: 'テキストSVGロゴメーカー' },
+  // 【公開前チェック中】よくあるショート動画メーカー（/shorts/）は、まだメニューに出さない。本公開のときに下の // を外す
+  // { path: 'shorts/', label: 'よくあるショート動画メーカー' },
   { path: 'line/', label: 'LINEスタンプ' },
   { path: 'terms/', label: '利用規約' },
 ];
@@ -62,11 +66,15 @@ export const contents: { label: string; href: string | null; icon?: ImageMetadat
   { label: 'ぷっくりシール風\u200B画像メーカー', href: 'puffy/', icon: menu01, desc: '画像をぷっくりツヤツヤに加工できます。' },
   { label: 'メダル風\u200Bアイコンメーカー', href: 'badges/maker/', icon: menu02, desc: '缶バッジのような、ツヤツヤアイコンを作れます。' },
   { label: 'テキストSVG\u200Bロゴメーカー', href: 'logo/', icon: menu03, desc: 'お好きなフォントで簡単にロゴ画像を作れます。' },
+  // 【公開前チェック中】本公開のときに下の // を外す
+  // { label: 'よくある​ショート動画メーカー', href: 'shorts/', icon: menu05, desc: '雑学のテロップ動画をかんたんに作れます。' },
   { label: 'LINEスタンプ', href: 'line/', icon: menu04, desc: '当サイトオリジナルLINEスタンプです。' },
 ];
 
 /** 更新履歴（新しいものを上に足していく）。今はトップに表示していない */
 export const updates = [
+  // 【公開前チェック中】本公開のときに日付を直して // を外す
+  // { date: '2026-12-01', text: 'よくあるショート動画メーカーを公開しました' },
   { date: '2026-11-12', text: '画像メーカーの名前を「ぷっくりシール風画像メーカー」に変えました' },
   { date: '2026-11-11', text: 'テキストSVGロゴメーカーを公開しました' },
   { date: '2026-11-11', text: 'グロッシーバッジ素材の配布を終了しました（メダル風アイコンメーカーで作れます）' },
