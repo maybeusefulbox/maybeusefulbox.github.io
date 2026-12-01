@@ -43,8 +43,8 @@ import Faq from '../components/Faq.astro';
             <div class="num" aria-hidden="true">1</div>
             <div>
               <div>
-                <label for="title">タイトル</label>
-                <input type="text" id="title" value="知ってた？" maxlength="14" />
+                <label for="title">タイトル<span class="hint">改行すると2行にできます（1行あたり14文字くらいまで）</span></label>
+                <textarea id="title" class="title-input" rows="2" maxlength="30">知ってた？</textarea>
               </div>
             </div>
           </div>
@@ -53,7 +53,7 @@ import Faq from '../components/Faq.astro';
             <div class="num" aria-hidden="true">2</div>
             <div>
               <div>
-                <label for="body">雑学<span class="hint">1行が1枚のテロップになります（最大8行）。【 】で囲むと<mark>黄色</mark>になります</span></label>
+                <label for="body">雑学<span class="hint">1行が1枚のテロップになります（最大8行）。【 】で囲むと<mark>強調の色</mark>になります</span></label>
                 <textarea id="body">{`シャチは実は【イルカの仲間】
 クジラとイルカの違いは、ほぼ【大きさだけ】
 だいたい【体長4m以上】をクジラと呼ぶことが多い
@@ -67,11 +67,11 @@ import Faq from '../components/Faq.astro';
             <div>
               <div>
                 <span class="lbl">見た目</span>
-                <span class="lbl sub">背景の画像<span class="hint">縦長の写真がおすすめ。入れないときは黒い背景になります</span></span>
+                <span class="lbl sub">背景の画像・動画<span class="hint">スマホで撮った縦長の写真や動画がおすすめ。動画の音は入らず、短い動画はくり返し流れます。入れないときは黒い背景になります</span></span>
                 <div class="bgrow">
-                  <img class="thumb" id="bgthumb" alt="" hidden />
-                  <label class="btn small file">画像をえらぶ<input type="file" id="bgfile" accept="image/*" /></label>
-                  <button type="button" class="small" id="bgclear" hidden>画像を外す</button>
+                  <canvas class="thumb" id="bgthumb" width="88" height="156" aria-hidden="true" hidden></canvas>
+                  <label class="btn small file">画像・動画をえらぶ<input type="file" id="bgfile" accept="image/*,video/*" /></label>
+                  <button type="button" class="small" id="bgclear" hidden>外す</button>
                 </div>
                 <div class="range" id="dimrow" hidden>
                   <label for="dim">背景の暗さ</label>
@@ -84,11 +84,8 @@ import Faq from '../components/Faq.astro';
                 <div class="chips" role="radiogroup" aria-labelledby="font-label" id="fontchips"></div>
               </div>
               <div>
-                <span class="lbl sub">黄色い線</span>
-                <div class="checks">
-                  <label class="check"><input type="checkbox" id="showLine" checked />タイトルの下の線</label>
-                  <label class="check"><input type="checkbox" id="showBar" checked />いちばん下の進み具合バー</label>
-                </div>
+                <span class="lbl sub" id="color-label">強調の色<span class="hint">タイトルと、【 】で囲んだ文字の色です</span></span>
+                <div class="chips" role="radiogroup" aria-labelledby="color-label" id="colorchips"></div>
               </div>
             </div>
           </div>
@@ -151,9 +148,9 @@ import Faq from '../components/Faq.astro';
 
     <HowTo
       steps={[
-        '「タイトル」に、動画のいちばん上に出す言葉を入れます（最大14文字）。',
-        '「雑学」に、テロップにしたい文を1行ずつ入れます。目立たせたい言葉は【 】で囲むと黄色になります。',
-        'お好みで背景の画像・文字のデザイン・BGMを選び、「プレビュー」で確認します。',
+        '「タイトル」に、動画のいちばん上に出す言葉を入れます。改行すると2行にできます。',
+        '「雑学」に、テロップにしたい文を1行ずつ入れます。目立たせたい言葉は【 】で囲むと、選んだ「強調の色」になります。',
+        'お好みで背景の画像や動画・文字のデザイン・強調の色・BGMを選び、「プレビュー」で確認します。',
         '「動画をつくる」を押して、できあがったら「保存する」で保存します。',
       ]}
     />
@@ -169,6 +166,10 @@ import Faq from '../components/Faq.astro';
           a: 'パソコンでは、ふつうは「ダウンロード」フォルダに保存されます。ファイル名は「zatsugaku_日付_時刻」で、ブラウザによって MP4 か WebM の形式になります。',
         },
         {
+          q: 'スマホで撮った動画を背景にできますか？',
+          a: 'はい。「画像・動画をえらぶ」から動画を選ぶと、動画の上にテロップを重ねられます。動画の音は入らず、BGMだけになります。雑学の動画より短い動画は、くり返し流れます。iPhoneで撮った動画は、パソコンのブラウザでは開けないことがあります（カメラの設定を「互換性優先」にして撮ると開けます）。',
+        },
+        {
           q: '作った動画を YouTube や TikTok に投稿してもいいですか？',
           a: 'はい、投稿できます。BGMはこのツールのオリジナル曲なので、著作権の心配はありません。ただし、同じような動画をそのまま大量に投稿すると、量産されたコンテンツとみなされることがあります。自分で撮った写真や自分の言葉を足して、オリジナルの動画にするのがおすすめです。',
         },
@@ -177,8 +178,8 @@ import Faq from '../components/Faq.astro';
           a: '画面に流れる映像と音を、そのまま実際の時間で録画しているためです。動画の長さと同じくらい時間がかかるので、できあがるまでこの画面を開いたままにしてください。途中で別のタブやアプリに切り替えると、映像が止まった動画になることがあります。',
         },
         {
-          q: '選んだ画像や作った動画は送信されますか？',
-          a: 'いいえ。画像の読み込みも動画づくりも、お使いのブラウザの中だけで行われ、当サイトのサーバーや第三者に送信されることはありません。',
+          q: '選んだ画像・動画や、作った動画は送信されますか？',
+          a: 'いいえ。画像や動画の読み込みも動画づくりも、お使いのブラウザの中だけで行われ、当サイトのサーバーや第三者に送信されることはありません。',
         },
       ]}
     />
@@ -256,8 +257,9 @@ import Faq from '../components/Faq.astro';
   .sv .hint { color: var(--sv-muted); font-size: 12px; font-weight: 400; display: block; margin-top: 2px; }
   .sv input[type='text'], .sv textarea { width: 100%; font: inherit; color: var(--sv-fg); background: var(--sv-field); border: 1px solid var(--sv-line); border-radius: 6px; padding: 10px 12px; }
   .sv textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
+  .sv textarea.title-input { min-height: 0; height: auto; }
   .sv input:focus-visible, .sv textarea:focus-visible, .sv button:focus-visible, .sv summary:focus-visible,
-  .sv .chip input:focus-visible + span, .sv .check input:focus-visible { outline: 3px solid var(--sv-accent); outline-offset: 2px; }
+  .sv .chip input:focus-visible + span { outline: 3px solid var(--sv-accent); outline-offset: 2px; }
   .sv mark { background: var(--sv-accent); color: var(--sv-accent-ink); padding: 0 0.2em; }
   .sv .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .sv .chip { position: relative; margin: 0; }
@@ -271,9 +273,8 @@ import Faq from '../components/Faq.astro';
   .sv .range { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--sv-muted); margin-top: 10px; }
   .sv .range label { margin: 0; font-size: 13px; color: var(--sv-fg); }
   .sv .range input { flex: 1; accent-color: var(--sv-accent); }
-  .sv .checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  .sv .check { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; margin: 0; cursor: pointer; }
-  .sv .check input { width: 18px; height: 18px; accent-color: var(--sv-accent); margin: 0; }
+  /* 強調の色のボタンに付ける、色の見本の丸 */
+  .sv .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #17161a; margin-right: 6px; vertical-align: -2px; }
   .sv details { border-top: 1px dashed var(--sv-line); padding-top: 14px; }
   .sv summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--sv-muted); }
   .sv .more { display: grid; gap: 12px; margin-top: 12px; }
@@ -307,7 +308,9 @@ import Faq from '../components/Faq.astro';
   const $=id=>document.getElementById(id);
   const cv=$('cv'),ctx=cv.getContext('2d');
   const statusEl=$('status');
-  let raf=0,busy=false,lastBlob=null,lastExt='webm',ac=null,bgImg=null,bgUrl=null;
+  let raf=0,busy=false,lastBlob=null,lastExt='webm',ac=null;
+  // bg：背景（{kind:'image'|'video', el:画像や動画の要素, url}）。playing：プレビューや録画で動かしている最中か
+  let bg=null,playing=false;
   const INTRO=0.5,POP=0.24,FADE=0.18;
   const FALLBACK='"Hiragino Sans","Yu Gothic",sans-serif';
   /* ---------- 文字のデザイン（タイトル用フォント／テロップ用フォントの組み合わせ） ---------- */
@@ -330,6 +333,23 @@ import Faq from '../components/Faq.astro';
     fc.appendChild(l);
   });
 
+  /* ---------- 強調の色（タイトルと【 】の文字の色） ---------- */
+  // 白いテロップの中で目立つよう、明るくてはっきりした色だけにしている
+  const COLORS={
+    yellow:{name:'黄色',   hex:'#FFD60A'},
+    pink:  {name:'ピンク', hex:'#FF7EB6'},
+    aqua:  {name:'水色',   hex:'#5CE1E6'},
+    lime:  {name:'黄緑',   hex:'#B8F04A'},
+    orange:{name:'オレンジ',hex:'#FF9F1C'},
+    red:   {name:'赤',     hex:'#FF4D4D'}
+  };
+  const cc=$('colorchips');
+  Object.entries(COLORS).forEach(([k,col],i)=>{
+    const l=document.createElement('label');l.className='chip';
+    l.innerHTML=`<input type="radio" name="color" value="${k}"${i===0?' checked':''}><span><i class="swatch" style="background:${col.hex}"></i>${col.name}</span>`;
+    cc.appendChild(l);
+  });
+
   /* ---------- 入力内容をまとめる ---------- */
   const plain=s=>s.replace(/[【】]/g,'');
   function cfg(){
@@ -340,8 +360,11 @@ import Faq from '../components/Faq.astro';
     const endDur=ending?2:0.8;
     const bgm=(document.querySelector('input[name=bgm]:checked')||{}).value||'none';
     const fk=(document.querySelector('input[name=font]:checked')||{}).value||'std';
-    return {title:$('title').value.trim(),lines,secs,starts,ending,endDur,bgm,
-      font:FONTS[fk]||FONTS.std,showLine:$('showLine').checked,showBar:$('showBar').checked,
+    const ck=(document.querySelector('input[name=color]:checked')||{}).value||'yellow';
+    // タイトルは改行で区切って、最大2行まで使う
+    const title=$('title').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,2);
+    return {title,lines,secs,starts,ending,endDur,bgm,
+      font:FONTS[fk]||FONTS.std,color:(COLORS[ck]||COLORS.yellow).hex,
       dim:Number($('dim').value)/100,
       source:$('source').value.trim(),telEnd:acc,total:acc+endDur};
   }
@@ -351,19 +374,19 @@ import Faq from '../components/Faq.astro';
   const NOSTART='、。，．」』）！？ー…・ぁぃぅぇぉっゃゅょ';
   function wrap(tokens,maxW){const L=[];let cur=[],w=0;for(const t of tokens){const cw=ctx.measureText(t.ch).width;if(w+cw>maxW&&cur.length&&!NOSTART.includes(t.ch)){L.push(cur);cur=[];w=0}cur.push({ch:t.ch,hl:t.hl,w:cw});w+=cw}if(cur.length)L.push(cur);return L}
   const easeOutBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
-  function drawRich(tokens,cx,cy,size,maxW,F){
+  function drawRich(tokens,cx,cy,size,maxW,F,hlColor){
     ctx.font=`${F.bodyW} ${size}px ${fam(F.body)}`;
     const lines=wrap(tokens,maxW),lh=size*1.38,top=cy-(lines.length-1)*lh/2;
     ctx.textBaseline='middle';ctx.lineJoin='round';ctx.textAlign='left';
     lines.forEach((ln,i)=>{const lw=ln.reduce((a,t)=>a+t.w,0);let x=cx-lw/2;const y=top+i*lh;
-      for(const t of ln){ctx.lineWidth=size*0.2;ctx.strokeStyle='#000';ctx.strokeText(t.ch,x,y);ctx.fillStyle=t.hl?'#FFD60A':'#fff';ctx.fillText(t.ch,x,y);x+=t.w}});
+      for(const t of ln){ctx.lineWidth=size*0.2;ctx.strokeStyle='#000';ctx.strokeText(t.ch,x,y);ctx.fillStyle=t.hl?hlColor:'#fff';ctx.fillText(t.ch,x,y);x+=t.w}});
   }
   function drawBackground(c){
     ctx.fillStyle='#0b0b0c';ctx.fillRect(0,0,W,H);
-    if(bgImg){
-      const iw=bgImg.naturalWidth||bgImg.width,ih=bgImg.naturalHeight||bgImg.height;
-      const s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s;
-      ctx.drawImage(bgImg,(W-dw)/2,(H-dh)/2,dw,dh);
+    if(bg){
+      // 画像でも動画でも、画面いっぱいになるように拡大して真ん中に置く（はみ出た部分は切れる）
+      const [iw,ih]=bgSize();
+      if(iw&&ih){const s=Math.max(W/iw,H/ih),dw=iw*s,dh=ih*s;ctx.drawImage(bg.el,(W-dw)/2,(H-dh)/2,dw,dh)}
       if(c.dim>0){ctx.fillStyle=`rgba(0,0,0,${c.dim})`;ctx.fillRect(0,0,W,H)}
     }else{
       const g=ctx.createRadialGradient(W/2,H*0.48,80,W/2,H*0.48,H*0.62);
@@ -373,16 +396,19 @@ import Faq from '../components/Faq.astro';
   function draw(t,c){
     const F=c.font;
     drawBackground(c);
-    if(c.title){
+    if(c.title.length){
+      // 上から落ちてくるように登場する。2行のときは、2行のまんなかが 1行のときと同じ高さ（330）に来る
       const k=Math.min(1,Math.max(0,t)/0.45),y=330+(1-easeOutBack(k))*-160;
       ctx.save();ctx.globalAlpha=Math.min(1,k*1.6);
-      let size=128;ctx.font=`${F.titleW} ${size}px ${fam(F.title)}`;
-      const tw=ctx.measureText(c.title).width,maxW=W-140;
+      let size=c.title.length>1?112:128;ctx.font=`${F.titleW} ${size}px ${fam(F.title)}`;
+      // いちばん長い行が画面に収まるように、必要なら文字を小さくする
+      const tw=Math.max(...c.title.map(s=>ctx.measureText(s).width)),maxW=W-140;
       if(tw>maxW){size=Math.floor(size*maxW/tw);ctx.font=`${F.titleW} ${size}px ${fam(F.title)}`}
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-      ctx.lineWidth=size*0.2;ctx.strokeStyle='#000';ctx.strokeText(c.title,W/2,y);
-      ctx.fillStyle='#FFD60A';ctx.fillText(c.title,W/2,y);
-      if(c.showLine){ctx.strokeStyle='#000';ctx.lineWidth=6;ctx.strokeRect(W/2-180,y+100,360,10);ctx.fillRect(W/2-180,y+100,360,10)}
+      const lh=size*1.22,top=y-(c.title.length-1)*lh/2;
+      c.title.forEach((s,i)=>{const ly=top+i*lh;
+        ctx.lineWidth=size*0.2;ctx.strokeStyle='#000';ctx.strokeText(s,W/2,ly);
+        ctx.fillStyle=c.color;ctx.fillText(s,W/2,ly)});
       ctx.restore();
     }
     const n=c.lines.length;
@@ -392,41 +418,71 @@ import Faq from '../components/Faq.astro';
       const s=local<POP?0.82+0.18*easeOutBack(local/POP):1;
       const a=(!isLast||!c.ending)&&local>sec-FADE?Math.max(0,(sec-local)/FADE):Math.min(1,local/0.08);
       ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-W/2,-H/2);
-      drawRich(parse(c.lines[idx]),W/2,H/2,94,900,F);ctx.restore();
-      ctx.font=`700 40px ${UIF}`;ctx.textAlign='center';ctx.textBaseline='middle';
-      if(bgImg){ctx.lineWidth=8;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(`${idx+1} / ${n}`,W/2,1460);ctx.fillStyle='#e6e4ea'}else ctx.fillStyle='#8f8c97';
-      ctx.fillText(`${idx+1} / ${n}`,W/2,1460);
+      drawRich(parse(c.lines[idx]),W/2,H/2,94,900,F,c.color);ctx.restore();
     }else if(t>=c.telEnd&&c.ending){
       const local=t-c.telEnd,s=local<POP?0.7+0.3*easeOutBack(local/POP):1;
       ctx.save();ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-W/2,-H/2);
-      drawRich(parse('【'+c.ending+'】'),W/2,H/2,84,920,F);ctx.restore();
+      drawRich(parse('【'+c.ending+'】'),W/2,H/2,84,920,F,c.color);ctx.restore();
     }
     if(c.source){
       ctx.font=`400 34px ${UIF}`;ctx.textAlign='center';ctx.textBaseline='middle';
-      if(bgImg){ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText('出典：'+c.source,W/2,1690);ctx.fillStyle='#e6e4ea'}else ctx.fillStyle='#9a97a3';
+      if(bg){ctx.lineWidth=7;ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText('出典：'+c.source,W/2,1690);ctx.fillStyle='#e6e4ea'}else ctx.fillStyle='#9a97a3';
       ctx.fillText('出典：'+c.source,W/2,1690);
-    }
-    if(c.showBar){
-      const p=Math.max(0,Math.min(1,t/c.total));
-      ctx.fillStyle=bgImg?'rgba(0,0,0,.55)':'#2a2930';ctx.fillRect(80,1780,W-160,12);ctx.fillStyle='#FFD60A';ctx.fillRect(80,1780,(W-160)*p,12);
     }
   }
 
-  /* ---------- 背景の画像（ブラウザの中だけで読み込む。送信はしない） ---------- */
+  /* ---------- 背景の画像・動画（ブラウザの中だけで読み込む。送信はしない） ---------- */
+  // 動画は、再生しながら「いまの1コマ」を毎回 canvas に描き写すことで、文字の下に流している
+  const bgSize=()=>bg.kind==='video'?[bg.el.videoWidth,bg.el.videoHeight]:[bg.el.naturalWidth||bg.el.width,bg.el.naturalHeight||bg.el.height];
+  function drawThumb(){
+    const tc=$('bgthumb'),tx=tc.getContext('2d');tx.fillStyle='#000';tx.fillRect(0,0,tc.width,tc.height);
+    if(!bg)return;const [iw,ih]=bgSize();if(!iw||!ih)return;
+    const s=Math.max(tc.width/iw,tc.height/ih),dw=iw*s,dh=ih*s;tx.drawImage(bg.el,(tc.width-dw)/2,(tc.height-dh)/2,dw,dh);
+  }
+  /** 今の背景を片付ける（動画を止めて、読み込みに使った URL を手放す） */
+  function dropBg(){
+    if(!bg)return;
+    if(bg.kind==='video')bg.el.pause();
+    URL.revokeObjectURL(bg.url);bg=null;
+  }
+  function useBg(next,msg){
+    dropBg();bg=next;
+    $('bgthumb').hidden=false;$('bgclear').hidden=false;$('dimrow').hidden=false;
+    setStatus(msg,'ok');
+    if(bg.kind==='video'){
+      // 止まっている間は、動画の少し先の1コマを見本として表示する（0秒目は真っ黒なことが多いため）
+      bg.el.currentTime=Math.min(0.5,(bg.el.duration||1)/2);
+    }else{drawThumb();refresh()}
+  }
   function setBg(file){
     if(!file)return;
-    if(!/^image\//.test(file.type)){setStatus('画像ファイルをえらんでください。','err');return}
-    const url=URL.createObjectURL(file),img=new Image();
-    img.onload=()=>{if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=url;bgImg=img;
-      $('bgthumb').src=url;$('bgthumb').hidden=false;$('bgclear').hidden=false;$('dimrow').hidden=false;
-      setStatus('背景の画像を入れました。文字が読みにくいときは「背景の暗さ」を上げてください。','ok');refresh()};
-    img.onerror=()=>{URL.revokeObjectURL(url);setStatus('この画像は読み込めませんでした。JPGかPNGで試してみてください。','err')};
-    img.src=url;
+    const isVideo=/^video\//.test(file.type),isImage=/^image\//.test(file.type);
+    if(!isVideo&&!isImage){setStatus('画像か動画のファイルをえらんでください。','err');return}
+    const url=URL.createObjectURL(file);
+    if(isImage){
+      const img=new Image();
+      img.onload=()=>useBg({kind:'image',el:img,url},'背景の画像を入れました。文字が読みにくいときは「背景の暗さ」を上げてください。');
+      img.onerror=()=>{URL.revokeObjectURL(url);setStatus('この画像は読み込めませんでした。JPGかPNGで試してみてください。','err')};
+      img.src=url;
+    }else{
+      // muted（音なし）と playsInline（スマホで全画面にならない）は、スマホで自動再生するために必要
+      const v=document.createElement('video');
+      v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';
+      let used=false;
+      v.addEventListener('loadeddata',()=>{used=true;useBg({kind:'video',el:v,url},'背景の動画を入れました。「プレビュー」で動きを確認できます。文字が読みにくいときは「背景の暗さ」を上げてください。')},{once:true});
+      // 見本の1コマへの移動が終わったら、止まっているときの画面とサムネイルを描き直す
+      v.addEventListener('seeked',()=>{if(bg&&bg.el===v&&!playing){drawThumb();refresh()}});
+      v.addEventListener('error',()=>{if(used)return;URL.revokeObjectURL(url);
+        setStatus('この動画は読み込めませんでした。MP4形式の動画で試してみてください（iPhoneで撮った動画は、パソコンのブラウザでは開けないことがあります）。','err')});
+      v.src=url;
+    }
   }
+  /** プレビュー・録画の始まりに、背景の動画を最初から流す */
+  function startBgVideo(){if(bg&&bg.kind==='video'){bg.el.currentTime=0;bg.el.play().catch(()=>{})}}
   $('bgfile').addEventListener('change',e=>{setBg(e.target.files&&e.target.files[0]);e.target.value=''});
-  $('bgclear').addEventListener('click',()=>{if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=null;bgImg=null;
-    $('bgthumb').hidden=true;$('bgthumb').removeAttribute('src');$('bgclear').hidden=true;$('dimrow').hidden=true;
-    setStatus('背景の画像を外しました。');refresh()});
+  $('bgclear').addEventListener('click',()=>{dropBg();
+    $('bgthumb').hidden=true;$('bgclear').hidden=true;$('dimrow').hidden=true;
+    setStatus('背景を外しました。');refresh()});
   $('dim').addEventListener('input',()=>{$('dimval').textContent=$('dim').value+'%';refresh()});
 
   /* ---------- BGM（オリジナル曲を、その場で音を合成して鳴らす。音源ファイルは使わない） ---------- */
@@ -482,7 +538,7 @@ import Faq from '../components/Faq.astro';
   }
 
   /* ---------- プレビュー・録画 ---------- */
-  function stopAll(){cancelAnimationFrame(raf);if(ac){const old=ac;ac=null;old.close().catch(()=>{})}}
+  function stopAll(){cancelAnimationFrame(raf);playing=false;if(bg&&bg.kind==='video')bg.el.pause();if(ac){const old=ac;ac=null;old.close().catch(()=>{})}}
   function startAudio(c,withStream){
     stopAll();
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -523,6 +579,7 @@ import Faq from '../components/Faq.astro';
     const c=cfg();if(!c.lines.length){setStatus('雑学を1行以上入れてください。','err');return}
     await fontsReady(c.font);meta(c);
     const au=startAudio(c,false);
+    playing=true;startBgVideo();
     const clock=au?()=>ac?ac.currentTime-au.t0:c.total:(s=>()=>(performance.now()-s)/1000)(performance.now());
     setStatus('プレビュー中…');
     runVisual(c,clock,()=>{stopAll();setStatus('プレビューが終わりました。よければ「動画をつくる」へ！')});
@@ -533,6 +590,7 @@ import Faq from '../components/Faq.astro';
     if(!cv.captureStream||typeof MediaRecorder==='undefined'){setStatus('このブラウザでは動画をつくれません。パソコンのChromeかEdgeで開いてみてください。','err');return}
     await fontsReady(c.font);meta(c);setBusy(true);$('result').hidden=true;
     const au=startAudio(c,true);
+    playing=true;startBgVideo();
     const vStream=cv.captureStream(FPS);
     const tracks=[...vStream.getVideoTracks()];
     if(au&&au.dest&&c.bgm!=='none')tracks.push(...au.dest.stream.getAudioTracks());
@@ -577,7 +635,7 @@ import Faq from '../components/Faq.astro';
   });
 
   ['title','body','ending','source'].forEach(id=>$(id).addEventListener('input',refresh));
-  ['showLine','showBar'].forEach(id=>$(id).addEventListener('change',refresh));
+  document.querySelectorAll('input[name=color]').forEach(r=>r.addEventListener('change',refresh));
   document.querySelectorAll('input[name=bgm]').forEach(r=>r.addEventListener('change',refresh));
   document.querySelectorAll('input[name=font]').forEach(r=>r.addEventListener('change',async()=>{await fontsReady();refresh()}));
   still();fontsReady().then(()=>{if(!busy)still()});
