@@ -5,6 +5,7 @@
 //   文字入り … 円に沿った文字と中央の文字が入るバッジ。renderTextBadgeSvg() で描く
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import AdMax from '../../components/AdMax.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import HowTo from '../../components/HowTo.astro';
 import Faq from '../../components/Faq.astro';
@@ -203,6 +204,9 @@ const motifs: { key: Motif; name: string }[] = [
       </div>
     </section>
   </div>
+
+  <!-- 忍者AdMax（クリック報酬型の広告） -->
+  <AdMax />
 
   <!-- SNS のシェアボタン（ツールを使い終わったところに置く） -->
   <ShareButtons text="缶バッジ・メダル風のアイコンが無料で作れるツール" hashtags={['メダル風アイコンメーカー', '推し活']} />

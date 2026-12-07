@@ -1,0 +1,40 @@
+---
+// 忍者AdMax（クリック報酬型の広告）を表示する部品。<AdMax /> と置くだけで、その場所に広告が出る。
+// 広告枠の ID は src/data/ads.ts の ADMAX にまとめてある。
+//
+// 画面の幅が 768px 以上なら PC 用、それより狭ければスマホ用の広告枠を読み込む（忍者AdMax の出し分けコードと同じ）。
+//
+// なぜ is:inline（define:vars を付けると自動でそうなる）なのか：
+//   忍者AdMax の広告は document.write（ページを読み込んでいる途中に、その場所へ書き込む命令）で表示される。
+//   Astro のふつうの <script> は「ページを読み終わってから実行する」形に作り替えられ、そのときには document.write が効かない。
+//   そのため、書いた場所でそのまま実行される形で入れている。
+import { ADMAX } from '../data/ads';
+
+const base = 'https://adm.shinobi.jp/s/';
+---
+
+{ADMAX.enabled && (
+  <aside class="admax" aria-label="広告">
+    <!-- 広告であることが分かるように「PR」と表記する（ステルスマーケティング規制のため） -->
+    <p class="pr">PR</p>
+    <script is:inline define:vars={{ pc: base + ADMAX.pc, sp: base + ADMAX.sp }}>
+      document.write('<script src="' + (window.matchMedia('(min-width: 768px)').matches ? pc : sp) + '"><\/script>');
+    </script>
+  </aside>
+)}
+
+<style>
+  .admax {
+    margin: 32px auto;
+    text-align: center;
+    /* PC用のバナーは横幅 728px。画面の幅が 768〜790px くらいだと本文より少し広くなるので、
+       はみ出した分は隠して、ページ全体が横にずれないようにする */
+    overflow: hidden;
+  }
+  .pr {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #999;
+    line-height: 1.4;
+  }
+</style>

@@ -23,6 +23,18 @@
 //   - 「PR」の表記と、リンクへの rel="sponsored" の追加は、表示する部品（AdSlot.astro）が自動で行う
 //   - 広告を止めたいときは、その1件を消すか、enabled: false を付ける
 
+/**
+ * 忍者AdMax（クリック報酬型の広告）。表示する部品は src/components/AdMax.astro。
+ * 管理画面の広告コードにある「https://adm.shinobi.jp/s/◯◯」の◯◯の部分を入れる。
+ * PC（画面の幅 768px 以上）とスマホで、別々の広告枠を出し分ける。
+ * 広告を止めたいときは enabled を false にする（全ページから消える）
+ */
+export const ADMAX = {
+  enabled: true,
+  pc: '9c0166a61a3606af77696a4d809b419e',
+  sp: '32ea87d753ba4a5ba89009f156510be1',
+};
+
 /** 広告を出す場所 */
 export type AdPlace =
   | 'top' // トップページ（いちばん下、フッターの上）
