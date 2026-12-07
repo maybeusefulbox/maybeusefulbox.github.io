@@ -3,6 +3,7 @@
 // スタンプを増やすときは、画像を src/assets/ に置いて import し、下の stamps に1行追加する。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
+import AdMax from '../components/AdMax.astro';
 import ShareButtons from '../components/ShareButtons.astro';
 import { Image } from 'astro:assets';
 import usaneko from '../assets/line-usaneko.png';
@@ -41,6 +42,9 @@ const stamps = [
       </li>
     ))}
   </ul>
+
+  <!-- 忍者AdMax（クリック報酬型の広告） -->
+  <AdMax />
 
   <!-- SNS のシェアボタン（ツールを使い終わったところに置く） -->
   <ShareButtons text="オリジナルLINEスタンプ配信中！" hashtags={['LINEスタンプ']} />
