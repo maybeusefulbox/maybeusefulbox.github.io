@@ -14,6 +14,11 @@ const stamps = [
     title: '推し活うさねこコンビは今日も必死に生きる',
     url: 'https://line.me/S/sticker/37735526',
     image: usaneko,
+    // バナーの下に並べるテキストリンク（シリーズが増えたら1行追加。isNew: true で「NEW」マーク）
+    links: [
+      { label: '日常編', url: 'https://store.line.me/stickershop/product/38717603/ja', isNew: true },
+      { label: '前作', url: 'https://store.line.me/stickershop/product/37735526/ja' },
+    ],
   },
   {
     title: '酒好きのみ子の飲みたい毎日',
@@ -39,6 +44,16 @@ const stamps = [
             class="banner"
           />
         </a>
+        {s.links && (
+          <ul class="series">
+            {s.links.map((l) => (
+              <li>
+                <a href={l.url} target="_blank" rel="noopener">{l.label}</a>
+                {l.isNew && <span class="new">NEW</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </li>
     ))}
   </ul>
@@ -65,6 +80,30 @@ const stamps = [
   .stamps a { display: block; width: min(100%, 600px); margin: 0 auto; transition: transform 0.15s; }
   .stamps a:hover { transform: translateY(-3px); }
   .stamps :global(.banner) { display: block; width: 100%; height: auto; }
+
+  /* バナー下のテキストリンク（シリーズ一覧） */
+  .series {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .series li { display: flex; align-items: center; gap: 6px; }
+  /* 上の .stamps a（ブロック表示・ホバーで浮く）を打ち消して、ふつうの文字リンクにする */
+  .stamps .series a { display: inline; width: auto; margin: 0; color: #06c755; font-weight: bold; text-decoration: underline; }
+  .stamps .series a:hover { transform: none; opacity: 0.7; }
+  .new {
+    background: #e60033;
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
 
   @media (min-width: 768px) {
     .page-title { padding: 0 3%; }
