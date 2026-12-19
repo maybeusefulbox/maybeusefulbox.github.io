@@ -7,6 +7,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import AdMax from '../components/AdMax.astro';
 import ShareButtons from '../components/ShareButtons.astro';
+import NoteLink from '../components/NoteLink.astro';
 import TermsBody from '../components/TermsBody.astro';
 import HowTo from '../components/HowTo.astro';
 import Faq from '../components/Faq.astro';
@@ -169,6 +170,8 @@ const DEFAULT_TEXT = 'たぶん便利BOX';
 
     <!-- SNS のシェアボタン（ツールを使い終わったところに置く） -->
     <ShareButtons text="好きなフォントでロゴ画像が作れる無料ツール" hashtags={['ロゴメーカー']} />
+    <!-- note 記事へのリンク -->
+    <NoteLink url="https://note.com/maybeusefulbox/n/n88d685a29166" />
 
     <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
     <AdSlot place="logo" />

@@ -6,6 +6,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import AdMax from '../components/AdMax.astro';
 import ShareButtons from '../components/ShareButtons.astro';
+import NoteLink from '../components/NoteLink.astro';
 import { Image } from 'astro:assets';
 import TermsBody from '../components/TermsBody.astro';
 import Faq from '../components/Faq.astro';
@@ -147,6 +148,8 @@ const steps = [
 
     <!-- SNS のシェアボタン（ツールを使い終わったところに置く） -->
     <ShareButtons text="画像をぷっくりツヤツヤのシール風アイコンに加工できる無料ツール" hashtags={['ぷっくりシール風画像メーカー']} />
+    <!-- note 記事へのリンク -->
+    <NoteLink url="https://note.com/maybeusefulbox/n/nd95781bdf88b" />
 
     <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
     <AdSlot place="puffy" />

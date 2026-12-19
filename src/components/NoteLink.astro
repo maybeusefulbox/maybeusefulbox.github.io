@@ -1,0 +1,19 @@
+---
+// note 記事へのリンク。<NoteLink url="https://note.com/..." /> のように、シェアボタンの下に置く。
+// 文言を変えたいときは、ここを1か所直せば全ページに反映される。
+interface Props {
+  /** note 記事の URL */
+  url: string;
+}
+const { url } = Astro.props;
+---
+
+<p class="note-link">
+  <a href={url} target="_blank" rel="noopener">noteでも紹介しています！</a>
+</p>
+
+<style>
+  .note-link { margin: 16px 0 0; text-align: center; }
+  .note-link a { color: #333; font-weight: bold; text-decoration: underline; }
+  .note-link a:hover { opacity: 0.7; }
+</style>

@@ -7,6 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AdMax from '../../components/AdMax.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
+import NoteLink from '../../components/NoteLink.astro';
 import HowTo from '../../components/HowTo.astro';
 import Faq from '../../components/Faq.astro';
 import GlossyPill from '../../components/GlossyPill.astro';
@@ -210,6 +211,8 @@ const motifs: { key: Motif; name: string }[] = [
 
   <!-- SNS のシェアボタン（ツールを使い終わったところに置く） -->
   <ShareButtons text="缶バッジ・メダル風のアイコンが無料で作れるツール" hashtags={['メダル風アイコンメーカー', '推し活']} />
+  <!-- note 記事へのリンク -->
+  <NoteLink url="https://note.com/maybeusefulbox/n/n431414e32c83" />
 
   <!-- 広告（src/data/ads.ts に登録したものだけ表示。なければ何も出ない） -->
   <AdSlot place="badges" />
