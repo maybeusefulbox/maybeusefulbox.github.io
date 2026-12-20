@@ -42,6 +42,7 @@ export type AdPlace =
   | 'badges' // メダル風アイコンメーカー（ツールの下）
   | 'logo' // テキストSVGロゴメーカー（ツールの下）
   | 'shorts' // よくあるショート動画メーカー（シェアボタンの下）
+  | 'jikkyo' // X実況モード（シェアボタンの下）
   | 'line'; // LINEスタンプ（スタンプ一覧の下）
 
 export interface Ad {

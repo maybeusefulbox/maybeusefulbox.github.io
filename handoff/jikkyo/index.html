@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X実況モード</title>
+<meta name="claude:search" content="Xの検索「最新」タブで新しいポストを自動で読み込み、古い順に上へ流して表示するブックマークレットの配布ページ。パソコンは黄色いボタンをブックマークバーへドラッグ、スマホはコードをコピーしてブックマークに貼りつけて登録する。テレビ実況アプリの代わりになる小さな道具。">
+</head>
+<body>
+
+<!-- ここから：X実況モード（ツール本体） -->
+<div class="tool-xjikkyo">
+<style>
+.tool-xjikkyo{--xjk-bg:#fff8e7;--xjk-ink:#1f1a14;--xjk-sub:#6b5f50;--xjk-card:#ffffff;--xjk-line:#efe2c4;--xjk-gold:#f5b800;--xjk-red:#e3342f;--xjk-blue:#1d9bf0;
+ box-sizing:border-box;max-width:880px;margin:0 auto;padding:16px;background:var(--xjk-bg);color:var(--xjk-ink);font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;border-radius:20px;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){.tool-xjikkyo{--xjk-bg:#1b1712;--xjk-ink:#f6eedd;--xjk-sub:#c9bca6;--xjk-card:#26201a;--xjk-line:#3a3127}}
+.tool-xjikkyo *,.tool-xjikkyo *::before,.tool-xjikkyo *::after{box-sizing:border-box;min-width:0}
+.tool-xjikkyo .xjk-hero{background:var(--xjk-red);color:#fff;border-radius:16px;padding:22px 18px}
+.tool-xjikkyo .xjk-title{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.2;font-weight:800}
+.tool-xjikkyo .xjk-lead{margin:8px 0 0;font-size:16px}
+.tool-xjikkyo .xjk-stage{margin-top:16px;background:#1f1a14;border-radius:14px;padding:12px;display:grid;gap:8px;max-width:520px;height:190px;overflow:hidden;position:relative}
+.tool-xjikkyo .xjk-flow{display:grid;gap:8px;animation:xjk-flow 9s linear infinite}
+.tool-xjikkyo .xjk-post{background:#2b241d;color:#f6eedd;border-radius:10px;padding:8px 12px;font-size:14px}
+.tool-xjikkyo .xjk-badge{position:absolute;right:10px;bottom:10px;background:var(--xjk-gold);color:#1f1a14;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800}
+@keyframes xjk-flow{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.tool-xjikkyo .xjk-flow{animation:none}}
+.tool-xjikkyo .xjk-sec{margin-top:22px}
+.tool-xjikkyo .xjk-h{margin:0 0 10px;font-size:clamp(20px,5vw,26px);line-height:1.3}
+.tool-xjikkyo .xjk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.tool-xjikkyo .xjk-card{background:var(--xjk-card);border:2px solid var(--xjk-line);border-radius:16px;padding:16px 18px}
+.tool-xjikkyo .xjk-card h3{margin:0 0 6px;font-size:18px;line-height:1.4}
+.tool-xjikkyo ol{margin:0;padding-inline-start:1.3em}
+.tool-xjikkyo li{margin:4px 0}
+.tool-xjikkyo .xjk-bm{display:inline-block;margin:10px 0 6px;background:var(--xjk-gold);color:#1f1a14;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px;min-height:44px;cursor:grab}
+.tool-xjikkyo .xjk-btn{font:inherit;font-weight:800;background:var(--xjk-ink);color:var(--xjk-bg);border:0;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer}
+.tool-xjikkyo .xjk-bm:focus-visible,.tool-xjikkyo .xjk-btn:focus-visible{outline:3px solid var(--xjk-blue);outline-offset:3px}
+.tool-xjikkyo .xjk-code{display:block;width:100%;height:110px;margin-top:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--xjk-line);border-radius:10px;padding:8px;background:var(--xjk-bg);color:var(--xjk-ink);resize:vertical}
+.tool-xjikkyo .xjk-note{color:var(--xjk-sub);font-size:14px;margin:8px 0 0}
+.tool-xjikkyo .xjk-msg{color:var(--xjk-sub);font-size:14px;margin-left:6px}
+</style>
+
+ <div class="xjk-hero">
+  <h2 class="xjk-title">X実況モード</h2>
+  <p class="xjk-lead">Xの検索「最新」タブで、新しいポストを自動で読み込み、古い順に上へするする流して見せるブックマークレットです。テレビを見ながら、番組ハッシュタグのポストが次々と流れてきます。</p>
+  <div class="xjk-stage" aria-hidden="true">
+   <div class="xjk-flow">
+    <div class="xjk-post">ネタの入り、天才すぎる</div>
+    <div class="xjk-post">敗者復活、レベル高くない？</div>
+    <div class="xjk-post">いまの間（ま）好き</div>
+    <div class="xjk-post">ここで泣くの反則</div>
+    <div class="xjk-post">ネタの入り、天才すぎる</div>
+    <div class="xjk-post">敗者復活、レベル高くない？</div>
+    <div class="xjk-post">いまの間（ま）好き</div>
+    <div class="xjk-post">ここで泣くの反則</div>
+   </div>
+   <div class="xjk-badge">実況モード中・3回更新（タップで停止）</div>
+  </div>
+ </div>
+
+ <section class="xjk-sec">
+  <h2 class="xjk-h">登録のしかた</h2>
+  <div class="xjk-grid">
+   <div class="xjk-card">
+    <h3>パソコン（Chrome・Edgeなど）</h3>
+    <ol>
+     <li>ブックマークバーを表示する（Ctrl+Shift+B、Macは ⌘+Shift+B）</li>
+     <li>下の黄色いボタンを、ブックマークバーまでドラッグ</li>
+    </ol>
+    <a class="xjk-bm" id="xjk-bm" href="#">📺 X実況モード</a>
+    <span class="xjk-msg" id="xjk-bmmsg" role="status"></span>
+    <p class="xjk-note">このページでクリックしても動きません。ブックマークに入れてから、Xの画面で押してください。</p>
+   </div>
+   <div class="xjk-card">
+    <h3>スマホ（Safari・Chrome）</h3>
+    <ol>
+     <li>このページなど、<b>どのページでもいいので</b>一度ブックマークする（名前は「実況」にしておくと呼び出しやすいです）</li>
+     <li>下の「コードをコピー」を押す</li>
+     <li>ブックマークの編集で、URLの欄を全部消して、コピーしたコードを貼りつけて保存</li>
+    </ol>
+    <button class="xjk-btn" id="xjk-copy" type="button">コードをコピー</button><span class="xjk-msg" id="xjk-msg" role="status"></span>
+    <textarea class="xjk-code" id="xjk-code" readonly aria-label="ブックマークレットのコード"></textarea>
+    <p class="xjk-note">コピーがうまくいかないときは、上の枠を長押しして「すべて選択」→「コピー」してください。</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="xjk-sec">
+  <h2 class="xjk-h">使いかた</h2>
+  <div class="xjk-card">
+   <ol>
+    <li>ブラウザで <b>x.com</b> を開いてログインする（スマホはアプリではなくブラウザで）</li>
+    <li>検索で番組のハッシュタグを入れて、<b>「最新」</b>タブを開く</li>
+    <li>登録したブックマーク「X実況モード」を押す（スマホはアドレスバーに「実況」と打つと候補に出るので、それをタップ）</li>
+    <li>右下に黄色い「実況モード中」が出たら動いています。新しいポストが古い順に上へ流れてきます</li>
+    <li>止めるときは、黄色いマークをタップするか、もう一度ブックマークを押します。自分でスクロールすると5秒だけ流れが止まります</li>
+   </ol>
+  </div>
+  <p class="xjk-note">自分のブラウザで見ているXの画面の「新しいポストを表示」ボタンを押して、表示を動かすだけの道具です。ポストを集めたり、どこかへ送ったり保存したりはしません。画面を自動で操作する道具なので、使うのは番組を見る間だけにしておくと安心です。Xの画面のつくりが変わると動かなくなることがあります。X Corp. とは関係のない非公式の道具です。</p>
+ </section>
+
+<script type="text/plain" id="xjk-src">
+(function(){
+var w=window,d=document;
+if(w.__jk&&w.__jk.stop){w.__jk.stop();return;}
+/* PRE: 押す前に最低限下げる量（Xは先頭が見えたまま押しても反応しない）
+   FLOWSEC: 届いた分を何秒かけて流すか / MINV,MAXV: 流す速さの下限・上限(px/秒)
+   LEAD: 上に着く何秒前から次の読み込みを始めるか / GAP: ボタンを押す最短間隔(ミリ秒) */
+var PRE=260,MINV=30,MAXV=400,FLOWSEC=6,HEAD=110,LEAD=2,GAP=5000;
+var n=0,busy=false,raf=0,pauseUntil=0,speed=MINV,last=0,acc=0,alive=true,ov=null,cl=null,off=0,offMax=0,lastClick=0,kp=null;
+var b=d.createElement('div');
+b.style.cssText='position:fixed;z-index:2147483647;right:14px;bottom:80px;background:#f5b800;color:#1f1a14;font:bold 13px sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer';
+function label(){b.textContent='実況モード中・'+n+'回更新（タップで停止）';}
+label();d.body.appendChild(b);
+function hold(){if(!busy){pauseUntil=Date.now()+5000;kp=null;}}
+var evs=['wheel','touchstart','keydown','mousedown'];
+evs.forEach(function(e){w.addEventListener(e,hold,true);});
+function unfreeze(){if(ov){ov.remove();ov=null;cl=null;}}
+function stop(){alive=false;clearInterval(timer);cancelAnimationFrame(raf);unfreeze();b.remove();evs.forEach(function(e){w.removeEventListener(e,hold,true);});w.__jk=null;}
+b.onclick=function(e){e.stopPropagation();stop();};
+function list(){var c=d.querySelector('[data-testid="cellInnerDiv"]');return c?c.parentElement:null;}
+function key(el){var t=el&&el.querySelector('article a[href*="/status/"] time');return t&&t.parentElement?t.parentElement.getAttribute('href'):null;}
+function tf(c){var m=/translateY\(([-\d.]+)px\)/.exec(c.style.transform||'');return m?parseFloat(m[1]):null;}
+function cellOf(l,k){var cs=l.children;for(var i=0;i<cs.length;i++){if(key(cs[i])===k)return cs[i];}return null;}
+function firstKey(){var a=d.querySelector('article');return a?key(a.parentElement):null;}
+function anchor(l){var cs=l.children;for(var i=0;i<cs.length;i++){var c=cs[i],k=key(c);if(k&&c.getBoundingClientRect().bottom>HEAD)return{k:k,c:c,top:c.getBoundingClientRect().top};}return null;}
+function mh(l){return parseFloat(l.style.minHeight)||l.offsetHeight;}
+function setSpeed(){speed=Math.min(MAXV,Math.max(MINV,w.scrollY/FLOWSEC));}
+function findPill(){
+var p=d.querySelector('[data-testid="pillLabel"]');
+if(p){var x=p.closest('[role="button"],button');if(x&&x.offsetParent!==null)return x;}
+var els=d.querySelectorAll('[role="button"],button');
+for(var i=0;i<els.length;i++){var e=els[i];if(e===b||e.closest('article'))continue;
+var t=(e.getAttribute('aria-label')||'')+' '+(e.innerText||'');
+if(/(新しいポスト|ポストを表示|件のポスト|Show \d+ posts?|new posts?)/i.test(t)&&!/返信/.test(t)&&e.offsetParent!==null)return e;}
+return null;
+}
+/* 今の見た目の写しを重ねる。読み込み中はこの写しのほうを流し続ける */
+function freeze(l){
+var r=l.getBoundingClientRect();
+ov=d.createElement('div');
+ov.style.cssText='position:fixed;left:'+r.left+'px;top:0;width:'+r.width+'px;height:100vh;overflow:hidden;pointer-events:none;background:'+getComputedStyle(d.body).backgroundColor;
+cl=l.cloneNode(true);
+cl.querySelectorAll('[data-testid],[id]').forEach(function(e){e.removeAttribute('data-testid');e.removeAttribute('id');});
+cl.querySelectorAll('article').forEach(function(e){e.setAttribute('role','presentation');});
+cl.querySelectorAll('video').forEach(function(e){e.remove();});
+cl.style.position='absolute';cl.style.top=r.top+'px';cl.style.left='0';cl.style.width=r.width+'px';cl.style.transform='';
+ov.appendChild(cl);l.parentElement.appendChild(ov);
+}
+function flow(ts){
+if(!alive)return;
+if(!last)last=ts;
+var dt=Math.min(0.1,(ts-last)/1000);last=ts;
+if(busy){if(cl&&off<offMax){off=Math.min(offMax,off+speed*dt);cl.style.transform='translateY('+off+'px)';}acc=0;}
+else if(Date.now()>pauseUntil){
+var l=list();
+/* 見えているポストの位置を毎フレーム保つ（上で差し込み・高さの変化があっても画面が跳ねない） */
+if(l&&kp){var c=cellOf(l,kp.k);if(c){var dv=c.getBoundingClientRect().top-kp.top;if(Math.abs(dv)>1){w.scrollBy(0,dv);if(dv>40)setSpeed();}}}
+if(w.scrollY>0){acc+=speed*dt;if(acc>=1){var s=Math.floor(acc);acc-=s;w.scrollBy(0,-s);}}else acc=0;
+kp=l?anchor(l):null;
+}
+else{acc=0;kp=null;}
+raf=requestAnimationFrame(flow);
+}
+function tick(){
+if(busy||Date.now()<pauseUntil||Date.now()-lastClick<GAP)return;
+if(w.scrollY>Math.max(2,speed*LEAD))return;
+var p=findPill(),l=list();if(!p||!l)return;
+busy=true;kp=null;
+var yB=w.scrollY,a=anchor(l),v0=a?a.top:0,t0=a?tf(a.c):null,h0=mh(l),fk=firstKey();
+off=0;offMax=yB;freeze(l);
+if(yB<PRE)w.scrollTo(0,PRE);
+var done=false,mo=null,po=null,to=0,db=0,firstIns=0;
+function finish(dH,ok){
+if(done)return;done=true;
+if(mo)mo.disconnect();if(po)po.disconnect();clearTimeout(to);clearTimeout(db);
+var f=off;
+w.scrollTo(0,Math.max(0,yB+dH-f));
+if(ok){n++;label();}
+var fix=0,steady=0;
+(function g(){
+if(!alive)return;
+var c=a?cellOf(l,a.k):null,dv=0;
+if(c){dv=c.getBoundingClientRect().top-(v0+off);if(Math.abs(dv)>1)w.scrollBy(0,dv);}
+steady=(c&&Math.abs(dv)<=1)?steady+1:0;
+fix++;
+if(steady>=4||fix>=45||!a){unfreeze();if(ok)setSpeed();last=0;kp=null;busy=false;return;}
+requestAnimationFrame(g);
+})();
+}
+function settle(){var c=a?cellOf(l,a.k):null,t1=c?tf(c):null;finish(t1!=null&&t0!=null?t1-t0:mh(l)-h0,true);}
+setTimeout(function(){
+if(!alive)return;
+/* 差し込みが始まったら、Xの並べ直しが落ち着くまで少し待ってから位置を計算する */
+mo=new MutationObserver(function(){
+if(!firstIns){if(firstKey()===fk)return;firstIns=Date.now();clearTimeout(to);}
+clearTimeout(db);
+if(Date.now()-firstIns>1000)settle();else db=setTimeout(settle,150);
+});
+mo.observe(l,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+/* 読み込みが始まらない／終わっても差し込まれないときは「新着なし」としてすぐ戻す（遅れて届いた分は flow 側で受け止める） */
+var tc=performance.now();
+try{po=new PerformanceObserver(function(li){li.getEntries().forEach(function(e){if(!firstIns&&/Timeline/.test(e.name)&&e.startTime>=tc-50){clearTimeout(to);to=setTimeout(function(){finish(0,false);},800);}});});po.observe({type:'resource'});}catch(err){po=null;}
+lastClick=Date.now();
+p.click();
+to=setTimeout(function(){finish(0,false);},po?2500:4000);
+},700);
+}
+var timer=setInterval(tick,250);
+w.__jk={stop:stop};
+raf=requestAnimationFrame(flow);
+tick();
+})();
+</script>
+<script>
+(function(){
+ var src=document.getElementById('xjk-src').textContent.split('\n').map(function(s){return s.trim();}).filter(Boolean).join('').replace(/\/\*[\s\S]*?\*\//g,'');
+ var code='javascript:'+encodeURIComponent(src);
+ var bm=document.getElementById('xjk-bm');
+ var ta=document.getElementById('xjk-code');
+ var msg=document.getElementById('xjk-msg');
+ bm.href=code;
+ bm.addEventListener('click',function(e){e.preventDefault();document.getElementById('xjk-bmmsg').textContent='このボタンは、ブックマークバーまでドラッグして登録してください。';});
+ ta.value=code;
+ function fallback(){ta.focus();ta.setSelectionRange(0,ta.value.length);var ok=false;try{ok=document.execCommand('copy');}catch(err){}msg.textContent=ok?'コピーしました！':'下の枠を長押ししてコピーしてください';}
+ document.getElementById('xjk-copy').addEventListener('click',function(){
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(code).then(function(){msg.textContent='コピーしました！';},fallback);}
+  else fallback();
+ });
+})();
+</script>
+</div>
+<!-- ここまで：X実況モード -->
+
+</body>
+</html>

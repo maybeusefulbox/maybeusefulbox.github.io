@@ -33,6 +33,7 @@ const PAGES = [
   { key: 'badges', image: 'src/assets/menu02.jpg', lines: ['メダル風', 'アイコンメーカー'], sub: '缶バッジ風のアイコンを作れる' },
   { key: 'logo', image: 'src/assets/menu03.jpg', lines: ['テキストSVG', 'ロゴメーカー'], sub: '好きなフォントでロゴ画像に' },
   { key: 'shorts', image: 'src/assets/menu05.jpg', lines: ['よくある', 'ショート動画メーカー'], sub: '雑学のテロップ動画をかんたんに', onTop: false }, // onTop: false … 公開前チェック中なので、トップの画像には並べない（本公開で消す）
+  { key: 'jikkyo', image: 'src/assets/menu06.jpg', lines: ['X実況モード'], sub: 'Xのポストがするする流れる', onTop: false }, // onTop: false … 公開前チェック中（本公開で消す）
   { key: 'line', image: 'src/assets/menu04.jpg', lines: ['LINEスタンプ'], sub: 'オリジナルスタンプ配信中' },
 ];
 
